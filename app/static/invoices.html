@@ -1,35 +1,64 @@
+<!-- Invoices list page: filter by status, generate drafts, open an invoice. Used by the operator. -->
+<!-- Standards-mode doctype so browsers use modern layout rules. -->
 <!doctype html>
+<!-- Root element; lang="en" lets screen readers pick the right pronunciation. -->
 <html lang="en">
+<!-- Document head: metadata, fonts and stylesheets. -->
 <head>
+  <!-- UTF-8 so the rupee sign and other non-ASCII text render correctly. -->
   <meta charset="utf-8">
+  <!-- Responsive viewport so the layout scales on phones. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Page title shown in the browser tab. -->
   <title>Invoices · MeterLedger</title>
+  <!-- Short description used by search engines and link previews. -->
   <meta name="description" content="Generate, finalize and track invoices.">
+  <!-- Browser UI colour on mobile, matching the dark brand panel. -->
   <meta name="theme-color" content="#0a0a0a">
+  <!-- Inline SVG favicon (data URI): the three-bar meter mark, so no extra request is needed. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0c'/%3E%3Crect x='8' y='17' width='4' height='7' rx='2' fill='%2322c55e'/%3E%3Crect x='14' y='12' width='4' height='12' rx='2' fill='%2322c55e'/%3E%3Crect x='20' y='8' width='4' height='16' rx='2' fill='%2322c55e'/%3E%3C/svg%3E">
+  <!-- Boot script (blocking, in head): applies the saved theme/mode before first paint to avoid a flash. -->
   <script src="js/boot.js"></script>
+  <!-- Open early connections to the Google Fonts hosts to cut font latency. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <!-- Allow the font file host (cross-origin) to be pre-connected with CORS. -->
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Load Inter, Inter Tight and JetBrains Mono (display=swap shows fallback text until fonts arrive). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <!-- Bootstrap 5.3.3 base CSS (grid, utilities, form controls) from the CDN. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Theme tokens: accent palettes and light/dark colour variables (css/themes.css). -->
   <link rel="stylesheet" href="css/themes.css">
+  <!-- App styles that consume those tokens (css/styles.css). -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
+<!-- Body marker for page-specific JS. -->
 <body data-page="invoices">
+  <!-- Skip link for keyboard users: jumps past navigation to the main content (WCAG bypass blocks). -->
   <a class="ml-skip" href="#main">Skip to content</a>
+  <!-- App shell wrapper that positions the sidebar and the main column. -->
   <div class="ml-app">
+    <!-- Main landmark; tabindex=-1 lets the skip link move focus here. -->
     <main id="main" class="ml-main" tabindex="-1">
 
+      <!-- Toolbar above the list. -->
       <div class="ml-toolbar">
+        <!-- Status filter chips (draft, finalized, paid, void) built by JS. -->
         <div class="ml-chips" id="status-chips" role="group" aria-label="Filter by status"></div>
+        <!-- Flexible spacer pushes the billing month to the right. -->
         <span class="ml-toolbar__spacer"></span>
+        <!-- Shows the billing month being viewed. -->
         <span class="ml-muted">Billing month: <strong id="period-label"></strong></span>
       </div>
+      <!-- Invoice table rendered here by JS. -->
       <section class="ml-card ml-card--flush" id="invoices" aria-label="Invoices"></section>
     </main>
   </div>
+  <!-- Bootstrap JS bundle (modals, dropdowns, tooltips) from the CDN. -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Chart.js 4.4.1 (UMD build) used by the page's charts. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- ES module entry for this page; it renders this page and calls the API. -->
   <script type="module" src="js/pages/invoices.js"></script>
 </body>
 </html>

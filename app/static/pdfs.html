@@ -1,77 +1,134 @@
+<!-- PDF links page: tenants upload a PDF, get a shareable link, and are billed Rs 20 per upload. Used by tenants. -->
+<!-- Standards-mode doctype so browsers use modern layout rules. -->
 <!doctype html>
+<!-- Root element; lang="en" lets screen readers pick the right pronunciation. -->
 <html lang="en">
+<!-- Document head: metadata, fonts and stylesheets. -->
 <head>
+  <!-- UTF-8 so the rupee sign and other non-ASCII text render correctly. -->
   <meta charset="utf-8">
+  <!-- Responsive viewport so the layout scales on phones. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Page title shown in the browser tab. -->
   <title>PDF links · MeterLedger</title>
+  <!-- Short description used by search engines and link previews. -->
   <meta name="description" content="Upload a PDF, get a link to share. ₹20 per PDF, added to your monthly bill.">
+  <!-- Browser UI colour on mobile, matching the dark brand panel. -->
   <meta name="theme-color" content="#0a0a0a">
+  <!-- Inline SVG favicon (data URI): the three-bar meter mark, so no extra request is needed. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0c'/%3E%3Crect x='8' y='17' width='4' height='7' rx='2' fill='%2322c55e'/%3E%3Crect x='14' y='12' width='4' height='12' rx='2' fill='%2322c55e'/%3E%3Crect x='20' y='8' width='4' height='16' rx='2' fill='%2322c55e'/%3E%3C/svg%3E">
+  <!-- Boot script (blocking, in head): applies the saved theme/mode before first paint to avoid a flash. -->
   <script src="js/boot.js"></script>
+  <!-- Open early connections to the Google Fonts hosts to cut font latency. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <!-- Allow the font file host (cross-origin) to be pre-connected with CORS. -->
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Load Inter, Inter Tight and JetBrains Mono (display=swap shows fallback text until fonts arrive). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <!-- Bootstrap 5.3.3 base CSS (grid, utilities, form controls) from the CDN. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Theme tokens: accent palettes and light/dark colour variables (css/themes.css). -->
   <link rel="stylesheet" href="css/themes.css">
+  <!-- App styles that consume those tokens (css/styles.css). -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
+<!-- Body marker for page-specific JS. -->
 <body data-page="pdfs">
+  <!-- Skip link for keyboard users: jumps past navigation to the main content (WCAG bypass blocks). -->
   <a class="ml-skip" href="#main">Skip to content</a>
+  <!-- App shell wrapper that positions the sidebar and the main column. -->
   <div class="ml-app">
+    <!-- Main landmark; tabindex=-1 lets the skip link move focus here. -->
     <main id="main" class="ml-main" tabindex="-1">
 
+      <!-- Dark hero summarising this month's PDF charges. -->
       <section class="ml-panel ml-hero" aria-labelledby="f-title">
+        <!-- Hero layout: totals left, tiles right. -->
         <div class="ml-portal__hero">
           <div>
+            <!-- Eyebrow label, replaced with the billing month. -->
             <span class="ml-eyebrow ml-eyebrow--dark ml-eyebrow--live"><i></i><span id="f-period">PDF links</span></span>
+            <!-- Heading. -->
             <h1 class="ml-hero__title" id="f-title">Share a PDF with one link</h1>
+            <!-- Total PDF charges this month (aria-live). -->
             <div class="ml-ov__big" id="f-charges" aria-live="polite">₹0.00</div>
+            <!-- Explains the Rs 20 per-upload charge added to the monthly bill. -->
             <p class="ml-hero__sub" id="f-sub">Each PDF you upload costs ₹20 and is added to this month's bill.</p>
           </div>
+          <!-- Summary tiles. -->
           <div class="ml-portal__meters">
+            <!-- Tile: PDFs uploaded this month at Rs 20 each. -->
             <div class="ml-glass"><div class="ml-kpi__label">PDFs this month</div><div class="ml-kpi__value"><strong class="ml-num" id="f-count">0</strong></div><div class="ml-hint">at <strong>₹20</strong> each</div></div>
+            <!-- Tile: bill so far plus plan name. -->
             <div class="ml-glass"><div class="ml-kpi__label">Bill so far</div><div class="ml-kpi__value"><strong class="ml-num" id="f-total">₹0.00</strong></div><div class="ml-hint" id="f-plan">&nbsp;</div></div>
           </div>
         </div>
       </section>
 
+      <!-- Split: upload form and billing explanation. -->
       <div class="ml-split mt-4">
+        <!-- Card: upload form. -->
         <section class="ml-card" aria-labelledby="f-up-t">
+          <!-- Header with limits: PDF only, 10 MB. -->
           <div class="ml-card__head"><div><h2 class="ml-h2" id="f-up-t">Upload a PDF</h2><p class="ml-card__sub">PDF only, up to 10 MB. You get a link anyone can open.</p></div></div>
+          <!-- Upload form; novalidate so JS handles validation. -->
           <form id="f-form" novalidate>
+            <!-- Drop zone label that also opens the file picker. -->
             <label class="ml-drop" id="f-drop" for="f-file">
+              <!-- Hidden native file input restricted to PDFs, kept accessible via the label. -->
               <input class="visually-hidden" type="file" id="f-file" name="file" accept="application/pdf,.pdf">
+              <!-- Decorative icon. -->
               <span class="ml-drop__icon" aria-hidden="true"></span>
+              <!-- Drop zone title, updated with the chosen file name. -->
               <span class="ml-drop__title" id="f-drop-title">Drop a PDF here or <u>choose a file</u></span>
+              <!-- Cost reminder shown before upload. -->
               <span class="ml-drop__meta" id="f-drop-meta">₹20 will be added to your bill when you upload</span>
             </label>
+            <!-- Action row. -->
             <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+              <!-- Submit, disabled until a file is selected. -->
               <button class="btn ml-btn ml-btn--ink" type="submit" id="f-submit" disabled>Upload &amp; create link · ₹20</button>
+              <!-- Resets the selection; hidden until a file is chosen. -->
               <button class="btn ml-btn ml-btn--ghost" type="button" id="f-clear" hidden>Choose another</button>
             </div>
           </form>
+          <!-- Result area where the new link or an error appears. -->
           <div id="f-result" class="mt-3" aria-live="polite"></div>
         </section>
+        <!-- Card: how billing works. -->
         <section class="ml-card" aria-labelledby="f-how-t">
+          <!-- Card header. -->
           <div class="ml-card__head"><h2 class="ml-h2" id="f-how-t">How it's billed</h2></div>
+          <!-- Ordered list of the billing steps. -->
           <ol class="ml-steps">
+            <!-- Step 1: upload stores the file behind a private unguessable link. -->
             <li><strong>You upload a PDF.</strong> The server stores it and makes a private, hard-to-guess link.</li>
+            <!-- Step 2: one usage event is recorded on the pdf_links meter. -->
             <li><strong>One usage event is recorded</strong> on the <code>pdf_links</code> meter, like any API call.</li>
+            <!-- Step 3: Rs 20 appears as a line on the monthly bill, priced by the same tier engine. -->
             <li><strong>₹20 lands on this month's bill</strong> as a "PDF links" line, priced by the same engine.</li>
+            <!-- Step 4: an Idempotency-Key makes a retry return the same link without a second charge. -->
             <li><strong>A retry is never charged twice.</strong> Each upload carries an Idempotency-Key, so a resend returns the same link.</li>
           </ol>
+          <!-- Label for the code sample. -->
           <span class="ml-label">Upload from code</span>
+          <!-- Sample curl for uploading from code, filled by JS. -->
           <pre class="ml-code" id="f-curl"></pre>
         </section>
       </div>
 
+      <!-- Card: list of uploaded PDF links. -->
       <section class="ml-card ml-card--flush mt-4" aria-labelledby="f-list-t">
+        <!-- Header; newest first. -->
         <div class="ml-card__head"><div><h2 class="ml-h2" id="f-list-t">My PDF links</h2><p class="ml-card__sub" id="f-list-sub">Newest first.</p></div></div>
+        <!-- Rows rendered by JS. -->
         <div id="f-list" class="mt-3"></div>
       </section>
     </main>
   </div>
+  <!-- Bootstrap JS bundle (modals, dropdowns, tooltips) from the CDN. -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- ES module entry for this page; no Chart.js needed here. -->
   <script type="module" src="js/pages/pdfs.js"></script>
 </body>
 </html>
