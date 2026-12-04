@@ -4,603 +4,1079 @@
    ========================================================================== */
 
 /* ---------- base ---------- */
+/* Smooth in-page anchor scrolling (disabled again by the no-motion rule near the end of the file). */
 html { scroll-behavior: smooth; }
+/* Page-wide defaults: theme colours come from tokens so light/dark/palette switching needs no extra CSS. */
 body {
+  /* Remove the browser default body margin. */
   margin: 0;
+  /* Page background from the active theme token. */
   background: var(--bg);
+  /* Default text colour. */
   color: var(--ink);
+  /* Body typeface token. */
   font-family: var(--font-body);
+  /* Base size; all other sizes are set relative to this. */
   font-size: 15px;
+  /* Comfortable reading line height. */
   line-height: 1.5;
+  /* Smoother glyph rendering on macOS/iOS. */
   -webkit-font-smoothing: antialiased;
+  /* Prefer legibility (kerning, ligatures) over speed. */
   text-rendering: optimizeLegibility;
+  /* Fade colours when the theme changes (suppressed globally by the no-motion rule). */
   transition: background-color .3s var(--ease-out), color .3s var(--ease-out);
 }
+/* Text selection uses the accent colour with its contrast ink for readability. */
 ::selection { background: var(--accent); color: var(--accent-ink); }
+/* Links inherit surrounding text colour; components set their own link styling. */
 a { color: inherit; }
+/* Headings use the display font with tight tracking and the ink colour. */
 h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; color: var(--ink); }
+/* Monospace font for ids, keys and code (event ids, API keys, invoice numbers). */
 .ml-mono, code, kbd { font-family: var(--font-mono); }
+/* Secondary (muted) text colour utility. */
 .ml-muted { color: var(--ink-2); }
+/* Tabular figures so amounts and counts line up in columns (money in paise/rupees). */
 .ml-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+/* Visible keyboard focus ring for every focusable element (accessibility). */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+/* Helper for skip links: hidden unless focused, positioned out of flow. */
 .visually-hidden-focusable:not(:focus) { position: absolute; }
 
 
+/* Skip-to-content link: parked off-screen above the viewport until keyboard focus (accessibility). */
 .ml-skip {
+  /* Fixed in the top-left, above everything else. */
   position: fixed; top: 10px; left: 10px; z-index: 10001;
+  /* Inverted colours (ink on bg) and pill shape so it stands out when shown. */
   background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: var(--radius-pill);
+  /* Slide up out of view; hide the link until it receives focus. */
   transform: translateY(-160%); transition: transform .2s; text-decoration: none;
 }
+/* On focus, slide the skip link into view. */
 .ml-skip:focus { transform: none; }
 
 
 /* ---------- layout ---------- */
+/* App shell: full viewport height. */
 .ml-app { min-height: 100vh; }
+/* Admin layout: fixed 268px sidebar plus a flexible main column (minmax(0,1fr) stops overflow). */
 .ml-app--admin { display: grid; grid-template-columns: 268px minmax(0, 1fr); }
+/* Main content padding (fluid horizontal, extra bottom space for the theme dock); min-width 0 lets grids shrink. */
 .ml-main { padding: 28px clamp(16px, 3vw, 40px) 120px; min-width: 0; outline: none; }
+/* Top-nav layouts (portal/public): centre the content with a 1240px cap. */
 .ml-app--top .ml-main { max-width: 1240px; margin: 0 auto; }
+/* Generic grid container with an 18px gap. */
 .ml-grid { display: grid; gap: 18px; }
+/* Two equal columns. */
 .ml-grid-2 { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Three equal columns. */
 .ml-grid-3 { display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Four equal columns for KPI cards, tighter gap. */
 .ml-grid-4 { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Main/side split: main column 1.6 parts to 1 part for the sidebar column. */
 .ml-split { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+/* Vertical rhythm: space every stacked child after the first by 18px. */
 .ml-stack > * + * { margin-top: 18px; }
+/* Under 1100px: KPI grid goes to 2 columns, split layout stacks, 3-up grid becomes 2-up. */
 @media (max-width: 1100px) { .ml-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ml-split { grid-template-columns: 1fr; } .ml-grid-3 { grid-template-columns: 1fr 1fr; } }
+/* Under 720px: 2- and 3-column grids collapse to a single column. */
 @media (max-width: 720px) { .ml-grid-2, .ml-grid-3 { grid-template-columns: 1fr; } }
+/* Under 420px (phones): KPI grid keeps 2 columns with a smaller gap. */
 @media (max-width: 420px) { .ml-grid-4 { grid-template-columns: 1fr 1fr; gap: 10px; } }
 
 /* ---------- logo ---------- */
+/* Logo lockup: icon plus wordmark in a row, display font, no underline. */
 .ml-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
+/* Bold weight for the bold part of the wordmark. */
 .ml-logo__word b { font-weight: 700; }
+/* Logo mark: small dark rounded tile whose bars sit on the bottom edge. */
 .ml-logo__mark { display: inline-flex; align-items: flex-end; gap: 2px; height: 20px; padding: 4px; background: var(--ink); border-radius: 7px; width: 26px; justify-content: center; }
+/* Each bar of the mark: narrow rounded column in the accent colour. */
 .ml-logo__mark i { display: block; width: 4px; border-radius: 2px; background: var(--accent); }
+/* First bar is the shortest (5px) to suggest rising usage. */
 .ml-logo__mark i:nth-child(1) { height: 5px; }
+/* Second bar is medium height. */
 .ml-logo__mark i:nth-child(2) { height: 9px; }
+/* Third bar is the tallest. */
 .ml-logo__mark i:nth-child(3) { height: 12px; }
+/* Bars grow from the bottom edge when animated. */
 .ml-logo__mark i { transform-origin: bottom; }
 
 /* ---------- sidebar ---------- */
 .ml-side {
+  /* Sidebar: sticky full-height column laid out vertically. */
   position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 16px;
+  /* Surface background, right divider line, and above page content. */
   padding: 22px 16px; background: var(--surface); border-right: 1px solid var(--line); z-index: 50;
 }
+/* Sidebar top row: logo on the left, close button on the right. */
 .ml-side__top { display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+/* Close and menu buttons are hidden on desktop; the small-screen media query shows them. */
 .ml-iconbtn.ml-side__close, .ml-iconbtn.ml-menu-btn { display: none; }
 .ml-cmdk-btn {
+  /* Command-palette trigger button: full-width row with icon, label and shortcut hint. */
   display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: var(--radius-md);
+  /* Subtle filled look with a border and muted text, left-aligned. */
   background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); font-size: 14px; text-align: left;
+  /* Smooth hover feedback on border and background. */
   transition: border-color .2s, background .2s;
 }
+/* Hover: stronger border and darker fill. */
 .ml-cmdk-btn:hover { border-color: var(--line-strong); background: var(--surface-3); }
+/* The label text takes the remaining width, pushing the shortcut hint right. */
 .ml-cmdk-btn span { flex: 1; }
+/* Keyboard-key badge style (for the Ctrl/K hint) in the sidebar button and palette. */
 .ml-cmdk-btn kbd, .ml-palette kbd { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-3); box-shadow: none; }
+/* Navigation list: vertical flex, positioned so the active indicator can be absolute. */
 .ml-nav { position: relative; display: flex; flex-direction: column; gap: 2px; }
+/* Active-item highlight bar, absolutely positioned and moved by script; hidden until positioned. */
 .ml-nav__indicator { position: absolute; left: 0; right: 0; top: 0; border-radius: 12px; background: var(--ink); opacity: 0; z-index: 0; }
 .ml-nav__item {
+  /* Nav item layout: icon and label in a row, above the indicator. */
   position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px;
+  /* Muted colour, no underline, button resets so links and buttons look the same. */
   color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 14.5px; border: 0; background: none; width: 100%; text-align: left;
+  /* Colour transition when the active state changes. */
   transition: color .25s;
 }
+/* Hover: switch to full ink colour. */
 .ml-nav__item:hover { color: var(--ink); }
+/* Active item text is inverted to read on the dark indicator. */
 .ml-nav__item.is-active { color: var(--bg); }
+/* Quiet (secondary) nav items get a little extra top margin. */
 .ml-nav__item--quiet { margin-top: 4px; }
+/* Footer block pushed to the bottom of the sidebar with auto margin. */
 .ml-side__foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+/* Upgrade/info card inside the sidebar. */
 .ml-side__card { padding: 16px; border-radius: var(--radius-lg); }
+/* Card paragraph text on the dark panel colour. */
 .ml-side__card p { color: var(--panel-ink-2); font-size: 13px; margin: 10px 0 10px; position: relative; }
+/* Card call-to-action link: inline row with arrow icon. */
 .ml-side__cta { position: relative; display: inline-flex; align-items: center; gap: 6px; color: var(--panel-ink); font-size: 13px; font-weight: 600; text-decoration: none; }
+/* On hover, nudge the arrow right. */
 .ml-side__cta:hover svg { transform: translateX(3px); }
+/* Arrow icon transition for the nudge. */
 .ml-side__cta svg { transition: transform .2s; }
+/* Row with the API mode badge and a link button, space between. */
 .ml-side__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; }
+/* Text-style button used for small actions such as sign out. */
 .ml-linkbtn { background: none; border: 0; padding: 0; color: var(--ink-2); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
+/* Darken the link button on hover. */
 .ml-linkbtn:hover { color: var(--ink); }
+/* API mode badge: pill showing whether the UI talks to the mock API or the live FastAPI server. */
 .ml-apimode { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+/* Status dot inside the badge; warning colour means mock API. */
 .ml-apimode i { width: 7px; height: 7px; border-radius: 50%; background: var(--warning); }
+/* Live API mode: dot turns accent green with a soft halo. */
 .ml-apimode.is-live i { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+/* Mobile scrim (overlay behind the open sidebar) is hidden by default. */
 .ml-scrim { display: none; }
 
 @media (max-width: 960px) {
+  /* Mobile: the admin grid becomes a single column. */
   .ml-app--admin { grid-template-columns: 1fr; }
+  /* Sidebar turns into an off-canvas drawer: fixed, sliding out left, hidden from assistive tech until opened. */
   .ml-side { position: fixed; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); transform: translateX(-100%); box-shadow: var(--shadow-lg); visibility: hidden; transition: visibility 0s .5s; }
+  /* Open state slides the drawer in and makes it visible immediately. */
   .ml-side.is-open { transform: none; visibility: visible; transition: none; }
+  /* Show the drawer close and menu buttons on small screens. */
   .ml-iconbtn.ml-side__close, .ml-iconbtn.ml-menu-btn { display: inline-grid; }
+  /* Scrim covers the page behind the drawer, blurs it, and ignores clicks while hidden. */
   .ml-scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 40; backdrop-filter: blur(2px); }
+  /* Visible scrim fades in and receives clicks so tapping outside closes the drawer. */
   .ml-scrim.is-open { opacity: 1; pointer-events: auto; }
 }
 
 /* ---------- top nav (portal / public) ---------- */
+/* Top nav for portal/public pages: sticky, translucent blurred background and bottom border. */
 .ml-topnav { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--line); }
+/* Inner container: centred, capped at 1240px, items in a row. */
 .ml-topnav__inner { max-width: 1240px; margin: 0 auto; padding: 12px clamp(16px, 3vw, 40px); display: flex; align-items: center; gap: 24px; }
+/* Row of navigation links. */
 .ml-topnav__links { display: flex; gap: 4px; }
+/* Individual pill-shaped link. */
 .ml-topnav__link { padding: 7px 12px; border-radius: var(--radius-pill); color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 500; }
+/* Link hover: stronger text and soft background. */
 .ml-topnav__link:hover { color: var(--ink); background: var(--surface-2); }
+/* Active link: raised card look with border and shadow. */
 .ml-topnav__link.is-active { color: var(--ink); background: var(--surface); box-shadow: var(--shadow-sm); border: 1px solid var(--line); }
+/* Right-hand group (user, mode badge, actions) pushed right with auto margin. */
 .ml-topnav__right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+/* Signed-in tenant name with its avatar. */
 .ml-topnav__who { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
 @media (max-width: 640px) {
+  /* Small screens: allow nav items to wrap onto a second row. */
   .ml-topnav__inner { flex-wrap: wrap; gap: 10px; }
+  /* Links drop to their own full-width scrollable row below the logo. */
   .ml-topnav__links { order: 3; width: 100%; overflow-x: auto; }
+  /* Hide the secondary text of the user label and the API mode badge to save space. */
   .ml-topnav__who span:last-child, .ml-topnav .ml-apimode { display: none; }
 }
 
 /* ---------- page head ---------- */
+/* Page header: title block and actions in a wrapping row. */
 .ml-pagehead { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+/* Title block grows to fill the row but wraps below 220px. */
 .ml-pagehead__text { flex: 1; min-width: 220px; }
+/* Page title: fluid size between 26px and 36px. */
 .ml-h1 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; margin: 0; line-height: 1.1; }
+/* Subtitle under the title in muted colour. */
 .ml-pagehead__sub { margin: 6px 0 0; color: var(--ink-2); }
+/* Right-hand header actions (buttons, month picker). */
 .ml-pagehead__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* Breadcrumb/back link above the title. */
 .ml-crumb { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); text-decoration: none; font-size: 13.5px; margin-bottom: 10px; }
+/* Breadcrumb hover colour. */
 .ml-crumb:hover { color: var(--ink); }
+/* Section heading size. */
 .ml-h2 { font-size: 19px; font-weight: 600; margin: 0; }
+/* Card heading size. */
 .ml-h3 { font-size: 15px; font-weight: 600; margin: 0; }
 
 /* ---------- buttons ---------- */
 .ml-btn {
+  /* Button base: pill-shaped inline-flex with icon and label centred, clipped for ripple effects. */
   position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  /* Pill radius, padding, weight and size. */
   border-radius: var(--radius-pill); padding: 10px 18px; font-weight: 600; font-size: 14px; line-height: 1.2;
+  /* Transparent border (so variants can colour it), smooth transitions, never wrap the label. */
   border: 1px solid transparent; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; white-space: nowrap;
+  /* Hint the browser that transform may change (for hover micro-interactions). */
   will-change: transform;
 }
+/* Disabled buttons are faded and not clickable. */
 .ml-btn:disabled, .ml-btn.disabled { opacity: .5; pointer-events: none; }
+/* Small button size. */
 .ml-btn--sm { padding: 7px 13px; font-size: 13px; }
+/* Large button size. */
 .ml-btn--lg { padding: 14px 24px; font-size: 15px; }
+/* Ink (primary dark) button colours from tokens. */
 .ml-btn--ink { background: var(--btn-ink-bg); color: var(--btn-ink-fg); }
+/* Ink hover: keep colours and add a glow shadow. */
 .ml-btn--ink:hover { background: var(--btn-ink-bg); color: var(--btn-ink-fg); box-shadow: 0 10px 30px -10px rgba(var(--glow), .9); }
+/* Accent (brand green) button. */
 .ml-btn--accent { background: var(--accent); color: var(--accent-ink); }
+/* In light mode use a near-black green text for contrast on the accent. */
 [data-mode="light"] .ml-btn--accent { color: #04140a; }
+/* Accent hover: stronger green with white text. */
 .ml-btn--accent:hover { background: var(--accent-strong); color: #fff; }
+/* Ghost (outlined) button on a surface background. */
 .ml-btn--ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+/* Ghost hover: slightly darker fill and stronger border. */
 .ml-btn--ghost:hover { background: var(--surface-2); border-color: var(--line-strong); color: var(--ink); }
+/* Danger button for destructive actions such as voiding an invoice. */
 .ml-btn--danger { background: var(--danger); color: #fff; }
+/* Danger hover: keep the colour and brighten slightly. */
 .ml-btn--danger:hover { background: var(--danger); color: #fff; filter: brightness(1.08); }
+/* Button for use on the dark spotlight panel: inverted colours. */
 .ml-btn--onpanel { background: var(--panel-ink); color: var(--panel); }
+/* On-panel hover: white fill with a soft glow. */
 .ml-btn--onpanel:hover { background: #fff; color: var(--panel); box-shadow: 0 0 40px rgba(var(--glow), .45); }
+/* Translucent ghost button for dark panels. */
 .ml-btn--panelghost { background: rgba(255,255,255,.06); color: var(--panel-ink); border-color: var(--panel-line); }
+/* Panel ghost hover: slightly brighter translucent fill. */
 .ml-btn--panelghost:hover { background: rgba(255,255,255,.12); color: var(--panel-ink); }
+/* Square icon-only button with centred icon and a border. */
 .ml-iconbtn { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); transition: background .2s; }
+/* Icon button hover fill. */
 .ml-iconbtn:hover { background: var(--surface-2); }
 
 /* ---------- eyebrow pill (● Label) ---------- */
+/* Eyebrow pill (small label with a dot above headings): accent-tinted, bordered. */
 .ml-eyebrow { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent-strong); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+/* In dark mode use the brighter accent for the text. */
 [data-mode="dark"] .ml-eyebrow { color: var(--accent); }
+/* The coloured dot with a soft halo ring. */
 .ml-eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+/* Variant for dark panels: translucent white background. */
 .ml-eyebrow--dark { position: relative; background: rgba(255,255,255,.06); color: var(--panel-ink); border-color: var(--panel-line); }
 
 /* ---------- dark spotlight panel ---------- */
 .ml-panel {
+  /* Per-panel spotlight position variables, updated by script as the pointer moves. */
   --mx: 25%; --my: 0px;
+  /* Containing block for the glow layers; isolation keeps negative z-index layers inside the panel. */
   position: relative; isolation: isolate; overflow: hidden;
+  /* Dark panel colours and large radius. */
   background: var(--panel); color: var(--panel-ink); border-radius: var(--radius-xl);
+  /* Subtle border for the panel. */
   border: 1px solid var(--panel-line);
 }
+/* Glow layer behind content (pseudo-element), not clickable. */
 .ml-panel::before {
+  /* Fill the panel, sit behind the content, and ignore pointer events. */
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  /* Two stacked radial gradients: a pointer-following spotlight and a fixed corner glow. */
   background:
     radial-gradient(420px 320px at var(--mx) var(--my), rgba(var(--glow), .20), transparent 70%),
     radial-gradient(70% 60% at 10% -10%, rgba(var(--glow), .16), transparent 60%);
+  /* Fade when the spotlight changes. */
   transition: opacity .4s;
 }
+/* Grid-lines layer behind the content. */
 .ml-panel::after {
+  /* Fill the panel behind content, non-interactive, half opacity. */
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  /* Two 1px gradient stripes (horizontal and vertical) form the grid. */
   background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  /* Grid cell size. */
   background-size: 44px 44px;
+  /* Fade the grid out toward the edges with a radial mask. */
   mask-image: radial-gradient(70% 70% at 50% 0%, #000 30%, transparent 75%);
 }
+/* Headings inside a panel use the light panel text colour. */
 .ml-panel h1, .ml-panel h2, .ml-panel h3 { color: var(--panel-ink); }
+/* Muted text inside a panel uses the panel's secondary colour. */
 .ml-panel .ml-muted { color: var(--panel-ink-2); }
+/* Hero panel padding scales with viewport width. */
 .ml-hero { padding: clamp(22px, 3.4vw, 40px); }
+/* Large hero title with fluid size and tight tracking. */
 .ml-hero__title { font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.02; margin: 14px 0 10px; letter-spacing: -0.035em; }
+/* Highlighted words in the hero title use the accent colour. */
 .ml-hero__title .ml-accent { color: var(--accent); }
+/* Hero subtitle: muted and width-limited for readability. */
 .ml-hero__sub { color: var(--panel-ink-2); max-width: 560px; margin: 0; }
 
 /* glass cards inside panels */
+/* Glass card: translucent gradient, blur and border used for KPI tiles on dark panels. */
 .ml-glass { position: relative; padding: 16px 18px; border-radius: var(--radius-lg); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025)); border: 1px solid var(--panel-line); backdrop-filter: blur(6px); }
+/* KPI label row with icon, small and muted. */
 .ml-kpi__label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--panel-ink-2); font-weight: 500; }
+/* KPI number: display font, fluid size, tabular figures so digits do not jump. */
 .ml-kpi__value { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 30px); font-weight: 600; letter-spacing: -0.03em; margin-top: 8px; font-variant-numeric: tabular-nums; }
+/* Small footnote under a KPI value. */
 .ml-kpi__foot { font-size: 12px; color: var(--panel-ink-2); margin-top: 4px; }
+/* Small rounded square icon holder tinted with the glow colour. */
 .ml-kpi__icon { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(var(--glow), .14); color: var(--accent); }
 
 /* ---------- surface cards ---------- */
+/* Standard surface card: border, radius, padding and subtle shadow. */
 .ml-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); transition: background .3s, border-color .3s; }
+/* Flush card: no padding so tables can touch the edges; clip the corners. */
 .ml-card--flush { padding: 0; overflow: hidden; }
+/* Card header row: title left, actions right, wraps on narrow widths. */
 .ml-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+/* Inside flush cards the header gets its own padding. */
 .ml-card--flush .ml-card__head { padding: 18px 20px 0; }
+/* Card subtitle. */
 .ml-card__sub { color: var(--ink-2); font-size: 13px; margin: 2px 0 0; }
+/* Stat block: vertical stack of label and value. */
 .ml-stat { display: flex; flex-direction: column; gap: 4px; }
+/* Stat label: small muted text with optional icon. */
 .ml-stat__label { font-size: 12.5px; color: var(--ink-2); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+/* Stat value: display font with tabular figures. */
 .ml-stat__value { font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 
 /* ---------- forms ---------- */
+/* Form label: block, small, bold, above the control. */
 .ml-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+/* Help text under a field. */
 .ml-hint { font-size: 12.5px; color: var(--ink-2); margin-top: 6px; }
 .ml-input, .form-control.ml-input, .form-select.ml-input {
+  /* Themed input look; also overrides Bootstrap's .form-control and .form-select so inputs match the design. */
   background-color: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; font-size: 14.5px;
+  /* Animate border, focus ring and background changes. */
   transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
+/* Placeholder text uses the faintest ink colour. */
 .ml-input::placeholder { color: var(--ink-3); }
+/* Focus state: surface background, accent border and a soft accent ring instead of the default outline. */
 .ml-input:focus, .form-control.ml-input:focus, .form-select.ml-input:focus { background-color: var(--surface); color: var(--ink); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); outline: none; }
+/* Select: inline SVG chevron as the dropdown arrow, with right padding so text does not overlap it. */
 .form-select.ml-input { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23888' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); padding-right: 36px; }
+/* Invalid input gets a danger-coloured border. */
 .ml-input.is-invalid { border-color: var(--danger); }
+/* Monospace input variant for ids and keys. */
 .ml-input--mono { font-family: var(--font-mono); font-size: 13.5px; }
+/* Spacing under each form field. */
 .ml-field { margin-bottom: 14px; }
+/* Inline group of inputs and buttons. */
 .ml-inputgroup { display: flex; gap: 8px; }
+/* Inputs in a group take the free width and can shrink. */
 .ml-inputgroup > .ml-input { flex: 1; min-width: 0; }
+/* Search box wrapper so the icon can be positioned inside. */
 .ml-search { position: relative; }
+/* Search icon placed inside the left edge, vertically centred, ignoring clicks. */
 .ml-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+/* Make room for the icon with left padding; minimum width on desktop. */
 .ml-search .ml-input { padding-left: 38px; min-width: 240px; }
+/* Small screens: search box becomes full width. */
 @media (max-width: 520px) { .ml-search .ml-input { min-width: 0; width: 100%; } .ml-search { width: 100%; } }
 
 /* chips / segmented */
+/* Chip group (segmented control): pill container with a border. */
 .ml-chips { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-2); border: 1px solid var(--line); position: relative; flex-wrap: wrap; }
+/* Individual chip: borderless, muted until hovered or selected. */
 .ml-chip { position: relative; z-index: 1; border: 0; background: none; padding: 6px 13px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; color: var(--ink-2); transition: color .2s; }
+/* Chip hover colour. */
 .ml-chip:hover { color: var(--ink); }
+/* Selected chip: raised surface with shadow. */
 .ml-chip.is-on { color: var(--ink); background: var(--surface); box-shadow: var(--shadow-sm); }
+/* Count badge inside a chip, small and tabular. */
 .ml-chip .ml-chip__n { margin-left: 6px; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* month picker */
+/* Month picker pill that holds the previous/next buttons and label. */
 .ml-month { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); }
+/* Round previous/next month button. */
 .ml-month__btn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: var(--ink); display: grid; place-items: center; }
+/* Hover fill, only when the button is enabled. */
 .ml-month__btn:hover:not(:disabled) { background: var(--surface-2); }
+/* Disabled month button (e.g. no earlier or later period) is dimmed. */
 .ml-month__btn:disabled { color: var(--ink-3); opacity: .5; }
+/* Month label with a fixed minimum width so the buttons do not shift. */
 .ml-month__label { min-width: 128px; text-align: center; font-weight: 600; font-size: 14px; display: inline-block; }
 
 /* ---------- status pills / badges ---------- */
+/* Status pill base (invoice and tenant status): compact inline-flex. */
 .ml-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; white-space: nowrap; }
+/* Status dot takes the pill's text colour. */
 .ml-status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+/* Draft invoice colours. */
 .ml-status--draft { background: var(--st-draft-bg); color: var(--st-draft-fg); }
+/* Finalized invoice colours. */
 .ml-status--finalized { background: var(--st-final-bg); color: var(--st-final-fg); }
+/* Paid invoice and active tenant share the success colours. */
 .ml-status--paid, .ml-status--active { background: var(--st-paid-bg); color: var(--st-paid-fg); }
+/* Void invoice and suspended tenant share the muted/negative colours. */
 .ml-status--void, .ml-status--suspended { background: var(--st-void-bg); color: var(--st-void-fg); }
+/* Plan pill: neutral outlined label showing a tenant's plan. */
 .ml-plan { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; border: 1px solid var(--line); color: var(--ink-2); background: var(--surface-2); }
+/* Starter plan: default ink text. */
 .ml-plan--starter { color: var(--ink); }
+/* Growth plan: inverted dark pill. */
 .ml-plan--growth { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* Avatar tile: --h is a per-tenant hue; initials centred in a rounded square. The next line sets its light colours. */
 .ml-avatar { --h: 140; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; font-size: 12px; font-weight: 700; flex: none;
   background: hsl(var(--h) 70% 92%); color: hsl(var(--h) 55% 28%); }
+/* Dark mode avatar: darker background with a lighter text of the same hue. */
 [data-mode="dark"] .ml-avatar { background: hsl(var(--h) 40% 18%); color: hsl(var(--h) 70% 78%); }
 
 /* ---------- tables ---------- */
+/* Wrapper that scrolls tables horizontally on narrow screens. */
 .ml-tablewrap { overflow-x: auto; }
+/* Table base: full width, separate borders so rows can have rounded or sticky styling. */
 .ml-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+/* Header cells: small bold muted text on a tinted background, never wrapping. */
 .ml-table th { font-size: 12px; font-weight: 600; color: var(--ink-2); text-transform: none; text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
+/* Body cells: padding, row divider and vertical centring. */
 .ml-table td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--ink); }
+/* Row hover transition. */
 .ml-table tbody tr { transition: background .15s; }
+/* Last row has no bottom divider. */
 .ml-table tbody tr:last-child td { border-bottom: 0; }
+/* Clickable rows show a pointer cursor. */
 .ml-table tbody tr.is-link { cursor: pointer; }
+/* Highlight clickable rows on hover or when focus is inside (keyboard users). */
 .ml-table tbody tr.is-link:hover, .ml-table tbody tr:focus-within { background: var(--surface-2); }
+/* Right-aligned numeric column helper. */
 .ml-table .r { text-align: right; }
+/* Footer row (totals): bold with a stronger top border. */
 .ml-table tfoot td { font-weight: 700; border-top: 1px solid var(--line-strong); background: var(--surface-2); }
+/* Row link: no underline, bold, no wrapping. */
 .ml-table a.ml-rowlink { text-decoration: none; font-weight: 600; white-space: nowrap; }
+/* Underline the row link on hover. */
 .ml-table a.ml-rowlink:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Name cell: avatar and text in a row without wrapping. */
 .ml-cell-name { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+/* Secondary line (id) in a small monospace face. */
 .ml-cell-name small { display: block; color: var(--ink-3); font-size: 12px; font-family: var(--font-mono); }
+/* Row action buttons aligned right without wrapping. */
 .ml-actions { display: inline-flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
 
 @media (min-width: 577px) and (max-width: 1200px) {
+  /* Medium widths: hide low-priority columns marked with .ml-hide-md. */
   .ml-hide-md { display: none; }
+  /* Tighter horizontal cell padding to fit more columns. */
   .ml-table th, .ml-table td { padding-left: 9px; padding-right: 9px; }
+  /* First column keeps the normal left padding. */
   .ml-table th:first-child, .ml-table td:first-child { padding-left: 16px; }
+  /* Last column has a smaller right padding. */
   .ml-table th:last-child, .ml-table td:last-child { padding-right: 8px; }
+  /* Compact action buttons. */
   .ml-actions .ml-btn--sm { padding: 6px 10px; }
 }
 
 /* tables become cards under 576px (PRD UI rule) */
 @media (max-width: 576px) {
+  /* Card-style tables on phones: hide the header row (labels come from data-label). */
   .ml-table--cards thead { display: none; }
+  /* Turn table, rows and cells into stacked blocks. */
   .ml-table--cards, .ml-table--cards tbody, .ml-table--cards tr, .ml-table--cards td, .ml-table--cards tfoot { display: block; width: 100%; }
+  /* Each row becomes a card with padding and a divider. */
   .ml-table--cards tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  /* Each cell is a label/value row split left and right. */
   .ml-table--cards td { border: 0; padding: 5px 0; display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+  /* Show the column label from the cell's data-label attribute before the value. */
   .ml-table--cards td::before { content: attr(data-label); color: var(--ink-2); font-size: 12.5px; font-weight: 500; text-align: left; }
+  /* Cells with an empty data-label show no label. */
   .ml-table--cards td[data-label=""]::before { display: none; }
+  /* Right-aligned cells stay right aligned. */
   .ml-table--cards td.r { text-align: right; }
+  /* Name cell content stays left aligned. */
   .ml-table--cards td .ml-cell-name { text-align: left; }
+  /* Footer rows have no divider. */
   .ml-table--cards tfoot tr { border: 0; }
 }
 
 /* ---------- progress (free tier) ---------- */
+/* Progress bar track (free-tier usage): rounded and clipped. */
 .ml-progress { height: 10px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; position: relative; }
+/* On dark panels the track is a faint white. */
 .ml-panel .ml-progress { background: rgba(255,255,255,.08); }
+/* Bar fill: accent gradient; width is set by script from usage percentage. */
 .ml-progress__bar { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff)); width: 0; position: relative; }
+/* Optional shine overlay (hidden because the site uses no animation). */
 .ml-progress__bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); transform: translateX(-100%); display: none; }
+/* Warning state (usage approaching the free tier limit): amber gradient. */
 .ml-progress.is-warn .ml-progress__bar { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+/* Over state (free tier exceeded): red-orange gradient. */
 .ml-progress.is-over .ml-progress__bar { background: linear-gradient(90deg, #ef4444, #f97316); }
+/* Meter row: label line above a progress bar. */
 .ml-meterrow { display: grid; gap: 8px; }
+/* Label line: name on the left and value on the right. */
 .ml-meterrow__top { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+/* Tabular figures for usage values. */
 .ml-meterrow__top strong { font-variant-numeric: tabular-nums; }
 
 /* banner */
+/* Warning banner: icon and text in a row, tinted with the warning colour. */
 .ml-banner { display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; border-radius: var(--radius-md); background: var(--warning-soft); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent); font-size: 14px; margin-bottom: 18px; }
+/* Bold text in a banner keeps the banner colour. */
 .ml-banner strong { color: inherit; }
+/* Info banner variant uses the accent colours. */
 .ml-banner--info { background: var(--accent-soft); color: var(--accent-strong); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+/* Info banner text in dark mode uses the brighter accent. */
 [data-mode="dark"] .ml-banner--info { color: var(--accent); }
 
 /* ---------- toasts ---------- */
+/* Toast stack: fixed top-right, vertical, width capped to the viewport; the container ignores clicks. */
 .ml-toasts { position: fixed; top: 18px; right: 18px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+/* Single toast card on the dark panel colour; it does accept clicks. */
 .ml-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 12px 14px; border-radius: var(--radius-md); background: var(--panel); color: var(--panel-ink); box-shadow: var(--shadow-lg); border: 1px solid var(--panel-line); font-size: 14px; overflow: hidden; }
+/* Icon tile at the left of a toast. */
 .ml-toast__icon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: rgba(255,255,255,.08); flex: none; }
+/* Success toast icon uses accent tint. */
 .ml-toast--success .ml-toast__icon { background: rgba(var(--glow), .2); color: var(--accent); }
+/* Error toast icon uses a red tint. */
 .ml-toast--error .ml-toast__icon { background: rgba(248,113,113,.18); color: #fca5a5; }
+/* Toast text column. */
 .ml-toast__body { flex: 1; display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+/* Toast title. */
 .ml-toast__body strong { font-size: 13px; }
+/* Optional action button inside a toast. */
 .ml-toast__action { border: 0; background: rgba(255,255,255,.1); color: var(--panel-ink); font-weight: 600; font-size: 12.5px; border-radius: var(--radius-pill); padding: 4px 10px; }
+/* Toast close button. */
 .ml-toast__close { border: 0; background: none; color: var(--panel-ink-2); padding: 3px; }
 
 /* ---------- skeleton / empty ---------- */
+/* Loading skeleton block: grid of placeholder rows. */
 .ml-skeleton { display: grid; gap: 12px; padding: 18px 20px; }
+/* Placeholder row with a light gradient (wide background for a shimmer if animated). */
 .ml-skeleton__row { height: 14px; border-radius: 8px; background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 50%, var(--surface-3) 100%); background-size: 200% 100%; }
+/* Skeleton rows on dark panels use translucent white. */
 .ml-panel .ml-skeleton__row { background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.12), rgba(255,255,255,.06)); background-size: 200% 100%; }
+/* Empty state: centred column with icon, title and text. */
 .ml-empty { text-align: center; padding: 44px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* Empty state heading. */
 .ml-empty h3 { font-size: 17px; margin: 8px 0 0; }
+/* Empty state message limited in width. */
 .ml-empty p { color: var(--ink-2); max-width: 420px; margin: 0 0 8px; font-size: 14px; }
+/* Decorative round orb with a glow for empty states. */
 .ml-empty__orb { width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 60%, #fff), var(--accent) 60%, var(--accent-strong)); box-shadow: 0 10px 40px -8px rgba(var(--glow), .9);  }
+/* Square icon holder for an empty state. */
 .ml-empty__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--st-void-bg); color: var(--st-void-fg); }
 
 /* ---------- modal ---------- */
+/* Modal dialog surface (Bootstrap modal restyled with theme tokens). */
 .ml-modal { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+/* Modal header: no divider, custom padding. */
 .ml-modal .modal-header { border-bottom: 0; padding: 20px 22px 6px; }
+/* Modal title size and weight. */
 .ml-modal .modal-title { font-size: 19px; font-weight: 600; }
+/* Modal body padding. */
 .ml-modal .modal-body { padding: 10px 22px 6px; }
+/* Modal footer: no divider, padding and button gap. */
 .ml-modal .modal-footer { border-top: 0; padding: 12px 22px 20px; gap: 8px; }
+/* Modal backdrop: black at 45% opacity with a slight blur. */
 .modal-backdrop { --bs-backdrop-bg: #000; --bs-backdrop-opacity: .45; backdrop-filter: blur(3px); }
+/* Box for showing a generated API key: dark, monospace, breaks long keys. */
 .ml-keybox { padding: 14px; border-radius: var(--radius-md); background: var(--panel); color: var(--panel-ink); font-family: var(--font-mono); font-size: 13.5px; word-break: break-all; position: relative; }
 
 /* ---------- theme dock ---------- */
+/* Theme dock: fixed bottom-right pill holding the mode switch and palette button. */
 .ml-dock { position: fixed; right: 18px; bottom: 18px; z-index: 900; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-md); }
+/* Wrapper for the light/dark segments and the sliding thumb. */
 .ml-dock__segwrap { position: relative; display: flex; }
+/* Sliding highlight behind the active segment, positioned and sized by script. */
 .ml-dock__thumb { position: absolute; top: 0; bottom: 0; left: 4px; border-radius: var(--radius-pill); background: var(--ink); width: 0; }
+/* Mode segment button: icon and label, muted until active. */
 .ml-dock__seg { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 7px 12px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 600; color: var(--ink-2); transition: color .3s; }
+/* Active segment text is inverted. */
 .ml-dock__seg.is-on { color: var(--bg); }
+/* Round palette button. */
 .ml-dock__pal { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--ink); }
+/* Palette button hover. */
 .ml-dock__pal:hover { background: var(--surface-3); }
+/* Palette popover opening above the dock. */
 .ml-dock__pop { position: absolute; right: 0; bottom: calc(100% + 10px); min-width: 180px; padding: 10px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); display: grid; gap: 2px; }
+/* Respect the hidden attribute (display grid would otherwise override it). */
 .ml-dock__pop[hidden] { display: none; }
+/* Popover title: small uppercase label. */
 .ml-dock__poptitle { font-size: 11.5px; font-weight: 600; color: var(--ink-3); padding: 2px 8px 6px; text-transform: uppercase; letter-spacing: .06em; }
+/* Palette swatch row: coloured dot and name. */
 .ml-swatch { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 7px 8px; border-radius: 10px; font-size: 13.5px; font-weight: 500; color: var(--ink); text-align: left; }
+/* Swatch hover fill. */
 .ml-swatch:hover { background: var(--surface-2); }
+/* Swatch dot coloured by --sw, with a gap ring from the surface colour. */
 .ml-swatch i { width: 16px; height: 16px; border-radius: 50%; background: var(--sw); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px transparent; }
+/* Selected swatch (aria-checked) gets a coloured outer ring. */
 .ml-swatch[aria-checked="true"] i { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw); }
+/* Hide the dock when printing. */
 @media print { .ml-dock { display: none; } }
 
 /* ---------- command palette ---------- */
+/* Command palette overlay: full-screen dimmed and blurred, box near the top. */
 .ml-palette { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.35); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
+/* Palette box: centred card up to 580px wide. */
 .ml-palette__box { width: min(580px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; }
+/* Palette header with search icon and input. */
 .ml-palette__head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+/* Borderless search input filling the row. */
 .ml-palette__input { flex: 1; border: 0; background: none; outline: none; font-size: 16px; color: var(--ink); }
+/* Result list: no bullets, scrolls beyond half the viewport height. */
 .ml-palette__list { list-style: none; margin: 0; padding: 8px; max-height: 50vh; overflow: auto; }
+/* Result item: icon, label and hint in a row; clickable. */
 .ml-palette__list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; cursor: pointer; color: var(--ink-2); }
+/* Highlighted result (keyboard selection). */
 .ml-palette__list li.is-active { background: var(--surface-2); color: var(--ink); }
+/* Result label takes the free width. */
 .ml-palette__label { flex: 1; font-weight: 500; }
+/* Result hint text. */
 .ml-palette__hint { font-size: 12px; color: var(--ink-3); }
+/* No-results row: centred, default cursor (important beats the item rule). */
 .ml-palette__none { justify-content: center; cursor: default !important; }
 
 /* ---------- confetti ---------- */
+/* Confetti layer: full-screen, ignores clicks, above most UI. */
 .ml-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 2500; }
+/* Each confetti piece is a small rounded rectangle positioned by script. */
 .ml-confetti i { position: absolute; width: 8px; height: 12px; border-radius: 2px; }
 
 /* ---------- code block ---------- */
+/* Code block: dark panel, monospace, horizontal scroll and preserved whitespace (for API examples). */
 .ml-code { position: relative; margin: 0; padding: 16px 18px; border-radius: var(--radius-md); background: var(--panel); color: #d6dcd8; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; overflow-x: auto; border: 1px solid var(--panel-line); white-space: pre; }
+/* Keyword colour in highlighted code. */
 .ml-code .k { color: var(--accent); }
+/* String colour in highlighted code. */
 .ml-code .s { color: #fde68a; }
+/* Comment colour in highlighted code. */
 .ml-code .c { color: #7c827f; }
+/* Copy button pinned to the top-right corner of the code block. */
 .ml-code__copy { position: absolute; top: 10px; right: 10px; }
 
 /* ---------- timeline ---------- */
+/* Timeline list (invoice lifecycle): no bullets, positioned for the vertical line. */
 .ml-timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+/* Vertical track line down the left side. */
 .ml-timeline::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+/* Progress fill over the track, height set by script. */
 .ml-timeline__fill { position: absolute; left: 11px; top: 8px; width: 2px; background: var(--accent); height: 0; }
+/* Timeline entry with left room for the dot. */
 .ml-timeline li { position: relative; padding: 0 0 18px 36px; }
+/* Last entry has no bottom padding. */
 .ml-timeline li:last-child { padding-bottom: 0; }
+/* Timeline dot (pending state): empty circle. */
 .ml-timeline__dot { position: absolute; left: 4px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-strong); }
+/* Completed step: accent-filled dot with halo. */
 .ml-timeline li.is-done .ml-timeline__dot { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+/* Voided step: danger-coloured dot. */
 .ml-timeline li.is-void .ml-timeline__dot { border-color: var(--danger); background: var(--danger); }
+/* Step title. */
 .ml-timeline strong { display: block; font-size: 14px; }
+/* Step description. */
 .ml-timeline span { font-size: 12.5px; color: var(--ink-2); }
 
 /* ==========================================================================
    Page: sign in
    ========================================================================== */
+/* Sign-in page: two-column grid (hero and form) filling the viewport. */
 .ml-auth { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; padding: 16px; }
+/* Hero column padding and vertical layout with a minimum height. */
 .ml-auth__hero { padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; min-height: 560px; }
+/* Logo on the dark hero uses light colour. */
 .ml-auth__hero .ml-logo { color: var(--panel-ink); }
+/* Logo mark on the hero uses a translucent background. */
 .ml-auth__hero .ml-logo__mark { background: rgba(255,255,255,.1); }
+/* Large hero title; auto top margin pushes it down. */
 .ml-auth__title { font-size: clamp(38px, 5.4vw, 74px); font-weight: 600; line-height: .98; letter-spacing: -0.045em; margin: auto 0 18px; max-width: 12ch; }
+/* Pitch paragraph in muted panel colour. */
 .ml-auth__pitch { color: var(--panel-ink-2); max-width: 46ch; font-size: 16px; margin-bottom: 28px; }
+/* Stage area for the decorative orbits and tickets. */
 .ml-auth__stage { position: relative; height: 180px; margin-bottom: 10px; }
+/* Orbit: dark glossy circle with border and shadow (decorative icon bubble). */
 .ml-orbit { position: absolute; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #2a2d2b, #0b0c0c 70%); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 20px 50px -20px rgba(0,0,0,.9); color: var(--panel-ink); }
+/* Orbit icon scaled to 42% of the bubble. */
 .ml-orbit svg { width: 42%; height: 42%; }
+/* Orbit A: size and position. */
 .ml-orbit--a { width: 96px; height: 96px; right: 14%; top: 0; }
+/* Orbit B: smaller, accent-coloured icon. */
 .ml-orbit--b { width: 64px; height: 64px; right: 34%; top: 80px; color: var(--accent); }
+/* Orbit C: largest. */
 .ml-orbit--c { width: 120px; height: 120px; right: 0; top: 70px; }
+/* Ticket: floating mono-spaced chip showing an example usage event result. */
 .ml-ticket { position: absolute; left: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; font-family: var(--font-mono); font-size: 12px; background: rgba(255,255,255,.06); border: 1px solid var(--panel-line); backdrop-filter: blur(8px); color: var(--panel-ink); white-space: nowrap; }
+/* Result tag inside a ticket. */
 .ml-ticket b { font-family: var(--font-body); font-size: 11px; padding: 2px 8px; border-radius: var(--radius-pill); }
+/* OK ticket: accent tag (event accepted). */
 .ml-ticket--ok b { background: rgba(var(--glow), .2); color: var(--accent); }
+/* Duplicate ticket: neutral tag (event already stored, idempotent replay). */
 .ml-ticket--dup b { background: rgba(255,255,255,.1); color: var(--panel-ink-2); }
+/* Form column: centred vertically with fluid padding. */
 .ml-auth__form { display: flex; flex-direction: column; justify-content: center; padding: clamp(20px, 5vw, 72px); }
+/* Form card: full width, capped at 440px, centred. */
 .ml-auth__card { width: 100%; max-width: 440px; margin: 0 auto; }
+/* Form card heading. */
 .ml-auth__card h2 { font-size: 30px; font-weight: 600; margin: 14px 0 6px; }
+/* Demo-credentials block, separated by a dashed line. */
 .ml-demo { margin-top: 26px; padding-top: 20px; border-top: 1px dashed var(--line-strong); }
+/* Demo key buttons in two columns. */
 .ml-demo__list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+/* Demo key button: bordered row with name and small label. */
 .ml-demo__key { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--ink); text-align: left; transition: border-color .2s, transform .2s; }
+/* Demo key hover: ink border. */
 .ml-demo__key:hover { border-color: var(--ink); }
+/* Admin demo key spans both columns and is inverted. */
 .ml-demo__key--admin { grid-column: 1 / -1; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* Small label on the right of a demo key. */
 .ml-demo__key small { margin-left: auto; font-weight: 500; font-size: 11px; color: var(--ink-3); }
+/* Admin key label inherits colour with reduced opacity. */
 .ml-demo__key--admin small { color: inherit; opacity: .7; }
+/* Under 900px: single column; shorter hero. */
 @media (max-width: 900px) { .ml-auth { grid-template-columns: 1fr; } .ml-auth__hero { min-height: 440px; } }
+/* Under 420px: single-column demo list and hide the decorative stage. */
 @media (max-width: 420px) { .ml-demo__list { grid-template-columns: 1fr; } .ml-auth__stage { display: none; } }
 
 /* ==========================================================================
    Page: overview
    ========================================================================== */
+/* Overview hero: grid with spacing between rows. */
 .ml-ov__hero { display: grid; gap: 26px; }
+/* Top row: headline number on the left, controls on the right, wraps. */
 .ml-ov__top { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+/* Big headline number (total usage/revenue) with tabular figures. */
 .ml-ov__big { font-family: var(--font-display); font-size: clamp(38px, 6vw, 72px); font-weight: 600; letter-spacing: -0.045em; line-height: 1; margin: 12px 0 8px; font-variant-numeric: tabular-nums; }
+/* Chart area with fixed height and slight negative margins to align the canvas. */
 .ml-ov__chart { position: relative; height: 180px; margin: 0 -6px; }
+/* Ranking list (top tenants): plain grid. */
 .ml-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+/* Rank row: index, name/bar, value in three columns. */
 .ml-rank li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+/* Bar track under each rank name. */
 .ml-rank__bar { height: 6px; border-radius: 6px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
+/* Bar fill; width is set by script. */
 .ml-rank__bar i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: inherit; }
+/* First (top) rank bar is accent coloured. */
 .ml-rank li:first-child .ml-rank__bar i { background: var(--accent); }
+/* Rank name link without underline. */
 .ml-rank__name { font-weight: 600; font-size: 14px; text-decoration: none; }
+/* Underline on hover. */
 .ml-rank__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Activity feed table text size. */
 .ml-feed td { font-size: 13.5px; }
+/* Meter tag: icon and meter name in a small muted label. */
 .ml-meter-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+/* Meter tag icon uses full ink. */
 .ml-meter-tag svg { color: var(--ink); }
 
 /* ==========================================================================
    Page: tenant detail
    ========================================================================== */
+/* Tenant detail chart container with fixed height. */
 .ml-chartbox { position: relative; height: 280px; }
+/* Invoice line tables get tighter padding. */
 .ml-lines td, .ml-lines th { padding: 10px 14px; }
+/* Estimate total row: label left, amount right, divider above. */
 .ml-estimate__total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px; border-top: 1px solid var(--line); }
+/* Estimate total amount: large display font. */
 .ml-estimate__total strong { font-family: var(--font-display); font-size: 26px; letter-spacing: -0.03em; }
+/* Row showing a tenant's plan and actions. */
 .ml-planrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 /* ==========================================================================
    Page: plans & pricing
    ========================================================================== */
+/* Pricing section padding and centred text. */
 .ml-pricing { padding: clamp(24px, 4vw, 48px); text-align: center; }
+/* Responsive plan grid: auto-fit columns of at least 240px, with perspective for any 3D hover. */
 .ml-pricing__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 30px; text-align: left; perspective: 1200px; }
+/* Plan card: translucent gradient on dark panel; --tx/--ty are the spotlight position. */
 .ml-price { --tx: 50%; --ty: 0%; position: relative; padding: 22px; border-radius: var(--radius-lg); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border: 1px solid var(--panel-line); display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+/* Spotlight overlay on plan cards, hidden until hover. */
 .ml-price::before { content: ""; position: absolute; inset: 0; background: radial-gradient(300px 200px at var(--tx) var(--ty), rgba(var(--glow), .16), transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+/* Show the spotlight on hover. */
 .ml-price:hover::before { opacity: 1; }
+/* Featured plan card: accent-tinted background and border. */
 .ml-price--featured { background: linear-gradient(180deg, rgba(var(--glow), .14), rgba(255,255,255,.02)); border-color: rgba(var(--glow), .35); }
+/* Plan name row. */
 .ml-price__name { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+/* Monthly fee in large display type. */
 .ml-price__fee { font-family: var(--font-display); font-size: 38px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+/* Fee suffix (e.g. per month) in small muted type. */
 .ml-price__fee small { font-size: 14px; color: var(--panel-ink-2); font-weight: 500; letter-spacing: 0; }
+/* Meter name above the price tiers: small uppercase label. */
 .ml-price__meter { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--panel-ink-2); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+/* Graduated price tier list: plain grid. */
 .ml-price__tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+/* Tier row: range on the left, price on the right. */
 .ml-price__tiers li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
+/* Tier price in bold, no wrapping. */
 .ml-price__tiers li span:last-child { font-weight: 600; white-space: nowrap; }
+/* Free tier price is accent coloured. */
 .ml-price__tiers li.is-free span:last-child { color: var(--accent); }
+/* Card footer pushed to the bottom with auto margin. */
 .ml-price__foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+/* Lock badge (e.g. price locked on the plan). */
 .ml-lock { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: var(--radius-pill); background: rgba(255,255,255,.08); color: var(--panel-ink-2); }
 
+/* Waterfall chart of how a bill is built from tiers: vertical grid. */
 .ml-water { display: grid; gap: 10px; margin: 6px 0 4px; }
+/* Waterfall row: label, track, amount. */
 .ml-water__row { display: grid; grid-template-columns: minmax(0, 150px) 1fr auto; gap: 12px; align-items: center; font-size: 13px; }
+/* Track for a tier's bar. */
 .ml-water__track { height: 26px; border-radius: 8px; background: var(--surface-2); overflow: hidden; position: relative; border: 1px solid var(--line); }
+/* Tier bar: width set by script, label inside. */
 .ml-water__fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ink); border-radius: 7px; display: flex; align-items: center; padding-left: 8px; color: var(--bg); font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+/* Free tier bar is accent coloured. */
 .ml-water__row.is-free .ml-water__fill { background: var(--accent); color: var(--accent-ink); }
+/* Light mode: dark text on the accent bar for contrast. */
 [data-mode="light"] .ml-water__row.is-free .ml-water__fill { color: #04140a; }
+/* Amount column: bold, right aligned, tabular figures. */
 .ml-water__amt { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 88px; text-align: right; }
+/* Calculator total row with a dashed divider. */
 .ml-calc__total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; margin-top: 10px; border-top: 1px dashed var(--line-strong); }
+/* Calculator total amount in large display type. */
 .ml-calc__total strong { font-family: var(--font-display); font-size: 34px; letter-spacing: -0.04em; }
+/* Small screens: label and amount on row 1, track full width on row 2. */
 @media (max-width: 520px) { .ml-water__row { grid-template-columns: 1fr auto; } .ml-water__row .ml-water__track { grid-column: 1 / -1; grid-row: 2; } }
 
+/* Tier editor row: three inputs and a remove button. */
 .ml-tierrow { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+/* Small labels inside tier editor rows. */
 .ml-tierrow .ml-label { font-size: 11.5px; color: var(--ink-2); font-weight: 500; }
+/* Invalid tier row highlights its inputs in danger colour. */
 .ml-tierrow.is-bad .ml-input { border-color: var(--danger); }
+/* Small screens: tier editor wraps into two columns. */
 @media (max-width: 520px) { .ml-tierrow { grid-template-columns: 1fr 1fr; } }
 
 /* ==========================================================================
    Page: invoices + invoice detail
    ========================================================================== */
+/* Toolbar above lists: wrapping row of filters and actions. */
 .ml-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+/* Flexible spacer that pushes following items right. */
 .ml-toolbar__spacer { flex: 1; }
+/* Invoice page width limit. */
 .ml-invoice { max-width: 900px; }
+/* Invoice sheet: paper-like card with shadow. */
 .ml-invoice__sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-md); }
+/* Invoice header: logo/number left, amount right. */
 .ml-invoice__head { padding: 28px 32px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+/* Logo in the dark invoice header uses light colour. */
 .ml-invoice__head .ml-logo { color: var(--panel-ink); }
+/* Logo mark uses translucent background. */
 .ml-invoice__head .ml-logo__mark { background: rgba(255,255,255,.1); }
+/* Invoice number: monospace, muted. */
 .ml-invoice__no { font-family: var(--font-mono); font-size: 13px; color: var(--panel-ink-2); margin-top: 18px; }
+/* Amount block right aligned. */
 .ml-invoice__amount { text-align: right; }
+/* Invoice amount: very large display figure with tabular digits. */
 .ml-invoice__amount strong { display: block; font-family: var(--font-display); font-size: clamp(34px, 5vw, 52px); letter-spacing: -0.045em; line-height: 1; margin-top: 8px; font-variant-numeric: tabular-nums; }
+/* Invoice metadata: four-column definition grid. */
 .ml-invoice__meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 22px 32px; border-bottom: 1px solid var(--line); }
+/* Meta label (dt). */
 .ml-invoice__meta dt { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+/* Meta value (dd). */
 .ml-invoice__meta dd { margin: 3px 0 0; font-weight: 600; }
+/* Invoice line items area. */
 .ml-invoice__body { padding: 8px 16px 0; }
+/* Totals row aligned right with a divider. */
 .ml-invoice__total { display: flex; justify-content: flex-end; gap: 40px; padding: 18px 32px 26px; border-top: 1px solid var(--line); }
+/* Each total block is right aligned. */
 .ml-invoice__total div { text-align: right; }
+/* Total label. */
 .ml-invoice__total span { font-size: 12.5px; color: var(--ink-2); }
+/* Total amount in display type. */
 .ml-invoice__total strong { display: block; font-family: var(--font-display); font-size: 26px; letter-spacing: -0.03em; }
+/* Side column with actions and timeline. */
 .ml-invoice__side { display: grid; gap: 18px; align-content: start; }
+/* Under 720px: two-column meta, tighter paddings and left aligned amount. */
 @media (max-width: 720px) { .ml-invoice__meta { grid-template-columns: 1fr 1fr; padding: 18px 20px; } .ml-invoice__head { padding: 22px 20px; } .ml-invoice__amount { text-align: left; } .ml-invoice__total { padding: 16px 20px 22px; } }
 
 /* ==========================================================================
    Page: simulator
    ========================================================================== */
+/* Simulator terminal output: scrollable dark monospace box. */
 .ml-term { height: 340px; overflow-y: auto; padding: 14px 16px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; border-radius: var(--radius-md); background: var(--panel); color: #cfd5d1; border: 1px solid var(--panel-line); }
+/* Terminal line: time, code and message in a row. */
 .ml-term__line { display: flex; gap: 10px; white-space: nowrap; }
+/* Timestamp colour. */
 .ml-term__line time { color: #6b716e; }
+/* HTTP status code: bold with fixed minimum width. */
 .ml-term__code { font-weight: 700; min-width: 32px; }
+/* Status 201/2xx accepted: accent colour. */
 .ml-term__code.c2 { color: var(--accent); }
+/* Status 200 (duplicate replay): blue. */
 .ml-term__code.c200 { color: #93c5fd; }
+/* Status 4xx (rejected or conflict): red. */
 .ml-term__code.c4 { color: #fca5a5; }
+/* Message truncates with an ellipsis. */
 .ml-term__msg { overflow: hidden; text-overflow: ellipsis; }
+/* Empty terminal placeholder colour. */
 .ml-term__empty { color: #6b716e; }
+/* Traffic-storm simulation panel padding. */
 .ml-storm { padding: clamp(20px, 3vw, 32px); }
+/* Storm layout: controls column and canvas column. */
 .ml-storm__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; align-items: stretch; }
+/* Canvas wrapper: bordered, clipped, minimum height. */
 .ml-storm__canvas { position: relative; min-height: 300px; border-radius: var(--radius-lg); background: rgba(255,255,255,.025); border: 1px solid var(--panel-line); overflow: hidden; }
+/* Canvas fills its wrapper. */
 .ml-storm__canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Legend pinned to the bottom-left of the canvas. */
 .ml-storm__legend { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 14px; font-size: 11.5px; color: var(--panel-ink-2); }
+/* Legend colour dot. */
 .ml-storm__legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+/* Vault box pinned at the right: stored-events counter. */
 .ml-storm__vault { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 92px; padding: 12px 8px; border-radius: 16px; text-align: center; background: rgba(var(--glow), .08); border: 1px solid rgba(var(--glow), .35); font-size: 11px; color: var(--panel-ink-2); }
+/* Vault count in accent display type. */
 .ml-storm__vault strong { display: block; color: var(--accent); font-size: 18px; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+/* Counters: three equal columns. */
 .ml-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+/* Single counter tile. */
 .ml-counter { padding: 12px 14px; border-radius: var(--radius-md); background: rgba(255,255,255,.05); border: 1px solid var(--panel-line); }
+/* Counter label with colour dot. */
 .ml-counter span { font-size: 12px; color: var(--panel-ink-2); display: flex; align-items: center; gap: 6px; }
+/* Counter dot shape; colour set inline. */
 .ml-counter span i { width: 7px; height: 7px; border-radius: 50%; }
+/* Counter value in display type with tabular digits. */
 .ml-counter strong { display: block; font-family: var(--font-display); font-size: 24px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+/* Form labels inside the storm panel use light panel colour. */
 .ml-storm .ml-label { color: var(--panel-ink); }
+/* Inputs on the dark storm panel: translucent fill. */
 .ml-storm .ml-input { background-color: rgba(255,255,255,.05); border-color: var(--panel-line); color: var(--panel-ink); }
+/* Focused input on the storm panel gets a slightly brighter fill. */
 .ml-storm .ml-input:focus { background-color: rgba(255,255,255,.08); color: var(--panel-ink); }
+/* Hints on the storm panel are muted panel colour. */
 .ml-storm .ml-hint { color: var(--panel-ink-2); }
+/* Progress bar spacing inside the storm panel. */
 .ml-storm__progress { margin-top: 14px; }
+/* Verification check box (idempotency check result). */
 .ml-check { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid var(--panel-line); background: rgba(255,255,255,.04); font-size: 14px; }
+/* Pass state: accent border and tint. */
 .ml-check.is-pass { border-color: rgba(var(--glow), .5); background: rgba(var(--glow), .1); }
+/* Fail state: red border and tint. */
 .ml-check.is-fail { border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.1); }
+/* Check icon circle. */
 .ml-check__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.08); flex: none; }
+/* Pass icon: accent fill with dark glyph. */
 .ml-check.is-pass .ml-check__icon { background: var(--accent); color: #04140a; }
+/* Fail icon: red fill with white glyph. */
 .ml-check.is-fail .ml-check__icon { background: #f87171; color: #fff; }
+/* Response chips row. */
 .ml-resp { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+/* Under 900px: storm grid becomes one column. */
 @media (max-width: 900px) { .ml-storm__grid { grid-template-columns: 1fr; } }
+/* Under 420px: counters become one column. */
 @media (max-width: 420px) { .ml-counters { grid-template-columns: 1fr; } }
 
 /* ==========================================================================
    Page: tenant portal
    ========================================================================== */
+/* Portal hero: two columns with items aligned to the bottom. */
 .ml-portal__hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: end; }
+/* Meter usage list: vertical grid. */
 .ml-portal__meters { display: grid; gap: 18px; }
+/* Meter labels on the dark panel use muted panel colour. */
 .ml-portal__meters .ml-meterrow__top { color: var(--panel-ink-2); }
+/* Meter values on the dark panel use full panel colour. */
 .ml-portal__meters .ml-meterrow__top strong { color: var(--panel-ink); }
+/* Invoice card list in the portal. */
 .ml-invcards { display: grid; gap: 10px; }
+/* Invoice card: icon, details, amount and status in a row; link styled as a card. */
 .ml-invcard { display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; align-items: center; padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
+/* Invoice card hover: ink border and shadow. */
 .ml-invcard:hover { border-color: var(--ink); box-shadow: var(--shadow-md); }
+/* Invoice card icon tile. */
 .ml-invcard__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--surface-2); }
+/* Amount with tabular digits. */
 .ml-invcard strong { font-variant-numeric: tabular-nums; }
+/* Secondary line in a card. */
 .ml-invcard small { display: block; color: var(--ink-2); font-size: 12.5px; }
+/* Under 760px: portal hero becomes one column. */
 @media (max-width: 760px) { .ml-portal__hero { grid-template-columns: 1fr; } }
+/* Under 480px: invoice card drops the last column and the status moves under the details. */
 @media (max-width: 480px) { .ml-invcard { grid-template-columns: auto 1fr auto; } .ml-invcard .ml-status { grid-column: 2; justify-self: start; } }
 
 /* ==========================================================================
    Print (invoice page)
    ========================================================================== */
 @media print {
+  /* Print page margin. */
   @page { margin: 14mm; }
+  /* Print on white with black text regardless of theme. */
   body { background: #fff !important; color: #000; }
+  /* Hide navigation, actions, toasts and other non-invoice chrome when printing. */
   .ml-side, .ml-topnav, .ml-pagehead__actions, .ml-invoice__side, .ml-toasts, .ml-menu-btn, .ml-crumb, .ml-noprint { display: none !important; }
+  /* Admin layout becomes a plain block (no sidebar column). */
   .ml-app--admin { display: block; }
+  /* Remove main padding for print. */
   .ml-main { padding: 0; }
+  /* Split layout becomes a block so the invoice is full width. */
   .ml-split { display: block; }
+  /* Invoice sheet without shadow and with a light border. */
   .ml-invoice__sheet { box-shadow: none; border-color: #ddd; }
+  /* Dark panels print as white boxes with black text. */
   .ml-panel { background: #fff !important; color: #000 !important; border: 0; border-bottom: 1px solid #ddd; border-radius: 0; }
+  /* Remove decorative glow and grid layers when printing. */
   .ml-panel::before, .ml-panel::after { display: none; }
+  /* Force black text on everything inside a panel. */
   .ml-panel * { color: #000 !important; }
+  /* Logo mark prints solid black. */
   .ml-logo__mark { background: #000 !important; }
 }
 
 /* ---------- no motion: the site uses no animations or transitions ---------- */
+/* Disable all animations, transitions and smooth scroll (the product intentionally uses no motion). */
 *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 
 /* ---------- PDF links (pdfs.html) ---------- */
+/* PDF upload drop zone: dashed box with centred content, shows a pointer cursor. */
 .ml-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 168px; padding: 24px; text-align: center; border: 1.5px dashed var(--line-strong); border-radius: var(--radius-lg); background: var(--surface-2); cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+/* Hover or dragging a file over: accent border and soft background. */
 .ml-drop:hover, .ml-drop.is-over { border-color: var(--accent); background: var(--accent-soft); }
+/* Slight scale-up while a file is dragged over. */
 .ml-drop.is-over { transform: scale(1.01); }
+/* Keyboard focus ring when the hidden file input has focus. */
 .ml-drop:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* A file is selected: solid accent border. */
 .ml-drop.has-file { border-style: solid; border-color: var(--accent); }
+/* Upload icon drawn as an accent-coloured rectangle masked by an inline SVG (prefixed and standard property). */
 .ml-drop__icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12'/%3E%3C/svg%3E") center / 28px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12'/%3E%3C/svg%3E") center / 28px no-repeat; }
+/* File name text; long names wrap. */
 .ml-drop__title { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+/* Small file details line. */
 .ml-drop__meta { font-size: 13px; color: var(--ink-2); }
+/* Link-out box showing the generated share link: accent border and soft fill. */
 .ml-linkout { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--accent); border-radius: var(--radius-md); background: var(--accent-soft); }
+/* Row of link and copy button. */
 .ml-linkout__row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+/* Link text: monospace, takes remaining width and wraps anywhere. */
 .ml-linkout code { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 13px; color: var(--ink); }
+/* Steps list: indented, spaced and muted. */
 .ml-steps { padding-left: 20px; margin: 0 0 16px; display: grid; gap: 10px; color: var(--ink-2); font-size: 14px; }
+/* Bold step names use full ink. */
 .ml-steps strong { color: var(--ink); }
+/* File cell: icon and name inline, wrapping long names. */
 .ml-filecell { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
