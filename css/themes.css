@@ -1,3 +1,4 @@
+/* Theme file: all colour, radius and font tokens as CSS variables; loaded by every page before styles.css. */
 /* ==========================================================================
    MeterLedger themes
    --------------------------------------------------------------------------
@@ -8,132 +9,136 @@
    ========================================================================== */
 
 :root {
-  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;  /* headings and numerals font stack */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;  /* default UI text font stack */
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;  /* monospace stack for keys, ids and code */
 
-  --radius-xl: 28px;
-  --radius-lg: 20px;
-  --radius-md: 14px;
-  --radius-sm: 10px;
-  --radius-pill: 999px;
+  --radius-xl: 28px;  /* largest corner radius (hero panels) */
+  --radius-lg: 20px;  /* card corner radius */
+  --radius-md: 14px;  /* inputs and buttons radius */
+  --radius-sm: 10px;  /* small chips and badges radius */
+  --radius-pill: 999px;  /* fully rounded pills */
 
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);  /* shared easing curve for UI transitions */
 }
 
 /* ---------- Theme: Mint (default, from the reference design) ---------- */
 :root,
 [data-theme="mint"] {
-  --accent: #22c55e;
-  --accent-strong: #16a34a;
-  --accent-soft: #dcfce7;
-  --accent-ink: #052e16;
+  --accent: #22c55e;  /* primary brand colour (buttons, bars, highlights) */
+  --accent-strong: #16a34a;  /* darker accent for hover and text on light */
+  --accent-soft: #dcfce7;  /* pale accent tint for backgrounds */
+  --accent-ink: #052e16;  /* text colour readable on the soft accent */
   --glow: 134, 239, 172;           /* rgb triplet for spotlights */
 }
 
+/* Iris theme: purple accent palette. */
 [data-theme="iris"] {
-  --accent: #8b5cf6;
-  --accent-strong: #7c3aed;
-  --accent-soft: #ede9fe;
-  --accent-ink: #2e1065;
-  --glow: 196, 181, 253;
+  --accent: #8b5cf6;  /* primary brand colour (buttons, bars, highlights) */
+  --accent-strong: #7c3aed;  /* darker accent for hover and text on light */
+  --accent-soft: #ede9fe;  /* pale accent tint for backgrounds */
+  --accent-ink: #2e1065;  /* text colour readable on the soft accent */
+  --glow: 196, 181, 253;  /* glow rgb triplet used by spotlight gradients */
 }
 
+/* Amber theme: orange accent palette. */
 [data-theme="amber"] {
-  --accent: #f59e0b;
-  --accent-strong: #d97706;
-  --accent-soft: #fef3c7;
-  --accent-ink: #451a03;
-  --glow: 253, 211, 125;
+  --accent: #f59e0b;  /* primary brand colour (buttons, bars, highlights) */
+  --accent-strong: #d97706;  /* darker accent for hover and text on light */
+  --accent-soft: #fef3c7;  /* pale accent tint for backgrounds */
+  --accent-ink: #451a03;  /* text colour readable on the soft accent */
+  --glow: 253, 211, 125;  /* glow rgb triplet used by spotlight gradients */
 }
 
+/* Ocean theme: blue accent palette. */
 [data-theme="ocean"] {
-  --accent: #0ea5e9;
-  --accent-strong: #0284c7;
-  --accent-soft: #e0f2fe;
-  --accent-ink: #082f49;
-  --glow: 125, 211, 252;
+  --accent: #0ea5e9;  /* primary brand colour (buttons, bars, highlights) */
+  --accent-strong: #0284c7;  /* darker accent for hover and text on light */
+  --accent-soft: #e0f2fe;  /* pale accent tint for backgrounds */
+  --accent-ink: #082f49;  /* text colour readable on the soft accent */
+  --glow: 125, 211, 252;  /* glow rgb triplet used by spotlight gradients */
 }
 
 /* ---------- Light mode ---------- */
 :root,
 [data-mode="light"] {
-  color-scheme: light;
-  --bg: #f3f3f1;
-  --surface: #ffffff;
-  --surface-2: #f7f7f5;
-  --surface-3: #eeeeeb;
-  --ink: #0b0b0c;
-  --ink-2: #55575d;
-  --ink-3: #8a8c92;
-  --line: #e6e6e2;
-  --line-strong: #d4d4cf;
+  color-scheme: light;  /* tells the browser to style native controls and scrollbars for this mode */
+  --bg: #f3f3f1;  /* page background */
+  --surface: #ffffff;  /* card background */
+  --surface-2: #f7f7f5;  /* nested/secondary surface */
+  --surface-3: #eeeeeb;  /* tertiary surface (hover, wells) */
+  --ink: #0b0b0c;  /* primary text */
+  --ink-2: #55575d;  /* secondary text */
+  --ink-3: #8a8c92;  /* muted/tertiary text */
+  --line: #e6e6e2;  /* hairline borders */
+  --line-strong: #d4d4cf;  /* emphasised borders */
 
   /* the black hero panels */
-  --panel: #0a0a0a;
-  --panel-2: #141515;
-  --panel-3: #1d1f1e;
-  --panel-ink: #f4f5f3;
-  --panel-ink-2: #a3a6a4;
-  --panel-line: rgba(255, 255, 255, .09);
+  --panel: #0a0a0a;  /* hero panel background */
+  --panel-2: #141515;  /* raised panel layer */
+  --panel-3: #1d1f1e;  /* highest panel layer */
+  --panel-ink: #f4f5f3;  /* text on panels */
+  --panel-ink-2: #a3a6a4;  /* muted text on panels */
+  --panel-line: rgba(255, 255, 255, .09);  /* translucent borders on panels */
 
-  --btn-ink-bg: #0b0b0c;
-  --btn-ink-fg: #ffffff;
+  --btn-ink-bg: #0b0b0c;  /* primary button background (inverts in dark mode) */
+  --btn-ink-fg: #ffffff;  /* primary button text */
 
-  --st-draft-bg: #eeeeec;  --st-draft-fg: #4b4d52;
-  --st-final-bg: #dbeafe;  --st-final-fg: #1e40af;
-  --st-paid-bg:  #dcfce7;  --st-paid-fg:  #166534;
-  --st-void-bg:  #fee2e2;  --st-void-fg:  #991b1b;
+  --st-draft-bg: #eeeeec;  --st-draft-fg: #4b4d52;  /* draft invoice badge: background and text */
+  --st-final-bg: #dbeafe;  --st-final-fg: #1e40af;  /* finalized invoice badge: background and text */
+  --st-paid-bg:  #dcfce7;  --st-paid-fg:  #166534;  /* paid invoice badge: background and text */
+  --st-void-bg:  #fee2e2;  --st-void-fg:  #991b1b;  /* void invoice badge: background and text */
 
-  --danger: #dc2626;
-  --warning: #b45309;
-  --warning-soft: #fef3c7;
-  --info: #2563eb;
+  --danger: #dc2626;  /* error and destructive colour */
+  --warning: #b45309;  /* warning text colour */
+  --warning-soft: #fef3c7;  /* warning banner background */
+  --info: #2563eb;  /* informational colour */
 
-  --shadow-sm: 0 1px 2px rgba(10, 10, 10, .05);
-  --shadow-md: 0 8px 24px -12px rgba(10, 10, 10, .18);
-  --shadow-lg: 0 30px 60px -30px rgba(10, 10, 10, .35);
+  --shadow-sm: 0 1px 2px rgba(10, 10, 10, .05);  /* subtle elevation */
+  --shadow-md: 0 8px 24px -12px rgba(10, 10, 10, .18);  /* card elevation */
+  --shadow-lg: 0 30px 60px -30px rgba(10, 10, 10, .35);  /* hero/modal elevation */
 }
 
 /* ---------- Dark mode ---------- */
 [data-mode="dark"] {
-  color-scheme: dark;
-  --bg: #060606;
-  --surface: #0f1010;
-  --surface-2: #151616;
-  --surface-3: #1c1d1d;
-  --ink: #f2f3f1;
-  --ink-2: #a2a5a3;
-  --ink-3: #6f7270;
-  --line: #222423;
-  --line-strong: #2e3130;
+  color-scheme: dark;  /* tells the browser to style native controls and scrollbars for this mode */
+  --bg: #060606;  /* page background */
+  --surface: #0f1010;  /* card background */
+  --surface-2: #151616;  /* nested/secondary surface */
+  --surface-3: #1c1d1d;  /* tertiary surface (hover, wells) */
+  --ink: #f2f3f1;  /* primary text */
+  --ink-2: #a2a5a3;  /* secondary text */
+  --ink-3: #6f7270;  /* muted/tertiary text */
+  --line: #222423;  /* hairline borders */
+  --line-strong: #2e3130;  /* emphasised borders */
 
-  --panel: #0d0e0e;
-  --panel-2: #151717;
-  --panel-3: #1e2120;
-  --panel-ink: #f4f5f3;
-  --panel-ink-2: #a3a6a4;
-  --panel-line: rgba(255, 255, 255, .08);
+  --panel: #0d0e0e;  /* hero panel background */
+  --panel-2: #151717;  /* raised panel layer */
+  --panel-3: #1e2120;  /* highest panel layer */
+  --panel-ink: #f4f5f3;  /* text on panels */
+  --panel-ink-2: #a3a6a4;  /* muted text on panels */
+  --panel-line: rgba(255, 255, 255, .08);  /* translucent borders on panels */
 
-  --btn-ink-bg: #f4f5f3;
-  --btn-ink-fg: #0b0b0c;
+  --btn-ink-bg: #f4f5f3;  /* primary button background (inverts in dark mode) */
+  --btn-ink-fg: #0b0b0c;  /* primary button text */
 
-  --st-draft-bg: #232524;  --st-draft-fg: #c4c7c5;
-  --st-final-bg: #172554;  --st-final-fg: #93c5fd;
-  --st-paid-bg:  #052e16;  --st-paid-fg:  #86efac;
-  --st-void-bg:  #450a0a;  --st-void-fg:  #fca5a5;
+  --st-draft-bg: #232524;  --st-draft-fg: #c4c7c5;  /* draft invoice badge: background and text */
+  --st-final-bg: #172554;  --st-final-fg: #93c5fd;  /* finalized invoice badge: background and text */
+  --st-paid-bg:  #052e16;  --st-paid-fg:  #86efac;  /* paid invoice badge: background and text */
+  --st-void-bg:  #450a0a;  --st-void-fg:  #fca5a5;  /* void invoice badge: background and text */
 
-  --danger: #f87171;
-  --warning: #fbbf24;
-  --warning-soft: #2a1f05;
-  --info: #60a5fa;
+  --danger: #f87171;  /* error and destructive colour */
+  --warning: #fbbf24;  /* warning text colour */
+  --warning-soft: #2a1f05;  /* warning banner background */
+  --info: #60a5fa;  /* informational colour */
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
-  --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, .7);
-  --shadow-lg: 0 30px 60px -30px rgba(0, 0, 0, .9);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);  /* subtle elevation */
+  --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, .7);  /* card elevation */
+  --shadow-lg: 0 30px 60px -30px rgba(0, 0, 0, .9);  /* hero/modal elevation */
 }
 
+/* Dark-mode accent overrides: the pale light-mode tint would glare, so derive it from the accent. */
 [data-mode="dark"] {
-  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
-  --accent-ink: #ecfdf5;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);  /* accent tint blends the accent into the dark surface (16%) */
+  --accent-ink: #ecfdf5;  /* light accent ink for contrast on dark backgrounds */
 }
